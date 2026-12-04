@@ -35,9 +35,6 @@
   .seg input{display:none}
   #preview{display:block;width:160px;height:160px;object-fit:cover;border-radius:10px;margin-top:8px;border:2px solid #c7dbec}
   .msg{color:var(--bad);min-height:1.2em}
-  .status-pill{font-size:.85rem;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px}
-  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ddd}
-  .dot.on{background:var(--ok);box-shadow:0 0 6px rgba(46,204,113,.8)}
 
   /* ---------- หน้าเกม ---------- */
   .gamebar{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:center;background:var(--card);border-radius:12px;padding:10px 16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(61,134,198,.08)}
@@ -77,10 +74,6 @@
   <nav>
     <button data-go="setup">เล่นใหม่</button>
     <button data-go="board">🏆 ตารางคะแนน</button>
-    <span class="status-pill" id="netPill" title="สถานะการเชื่อมต่อเซิร์ฟเวอร์">
-      <span id="netDot" class="dot"></span>
-      <span id="netText">กำลังเชื่อมต่อ...</span>
-    </span>
   </nav>
 </header>
 
@@ -394,11 +387,6 @@
       init
     });
   })();
-
-  function updateNetStatus(){
-    $('netDot').classList.toggle('on', DataService.ready);
-    $('netText').textContent = DataService.ready ? 'ออนไลน์' : 'ออฟไลน์';
-  }
 
   /* ===================================================================
      ส่วนที่ 3 : บันทึกผล / อ่านตารางคะแนน
@@ -889,7 +877,6 @@
   $('preview').src = defaultImage();
   refreshSetupForm();
   DataService.init().then(() => {
-    updateNetStatus();
     refreshSetupForm();
   });
 })();
