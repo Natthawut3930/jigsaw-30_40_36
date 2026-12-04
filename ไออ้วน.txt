@@ -271,36 +271,40 @@
   }
 
   /* ===================================================================
-     ส่วนที่ 2 : ชั้นเชื่อมต่อฐานข้อมูลแบบซ่อนการตั้งค่า (Private Closure)
-     - ลบการแสดงปุ่มตั้งค่าและการบันทึก Token ลง localStorage ออกทั้งหมด
-     - หากต้องการความปลอดภัย 100% แนะนำให้ตั้งค่า API_PROXY_URL ชี้ไปยัง
-       Backend Proxy (เช่น Cloudflare Worker / Vercel Function) ที่เก็บ Token ไว้ฝั่งเซิร์ฟเวอร์
+     ส่วนที่ 2 : ชั้นเชื่อมต่อข้อมูลแบบซ่อนการตั้งค่า (Private Closure)
+     - ไม่มีปุ่มตั้งค่า ไม่มีหน้าต่างกรอก Token และไม่เก็บค่าลง localStorage
+     - แนะนำให้ตั้งค่า API_PROXY_URL ชี้ไปยัง Backend Proxy ฝั่งเซิร์ฟเวอร์
+       หากต้องการซ่อน Token จากแท็บ Network ของเบราว์เซอร์ 100%
      =================================================================== */
   const DataService = (() => {
-    // ล้างค่าเดิมที่อาจเคยตกค้างใน localStorage ออกเพื่อความปลอดภัย
+    // ล้างค่าเดิมที่อาจเคยตกค้างใน localStorage ออก
     try {
       localStorage.removeItem('turso_url');
       localStorage.removeItem('turso_token');
     } catch (_) {}
 
-    // (ตัวเลือกแนะนำสำหรับ Production) หากมี Backend Proxy ให้ใส่ URL ที่นี่
+    // (แนะนำสำหรับ Production) ใส่ URL ของ Backend Proxy ที่เก็บ Token ไว้ฝั่งเซิร์ฟเวอร์
     const API_PROXY_URL = '';
 
-    // ประกอบ Endpoint และ Token ภายใน Closure (ไม่เก็บไว้ในตัวแปร Global หรือ localStorage)
-    const _h = ['https://', 'jigsaw303640-', 'natthawut3930.', 'aws-ap-northeast-1.', 'turso.io'];
-    const _k = [
-      'eyJhbGciOiJFZERTQSIsInR5cCI6IkpXVCJ9',
-      [
-        'eyJhIjoicnciLCJpYXQiOjE3OTU3NTMzMTIsImlkIjoiMDFhMjFiM2M',
-        'tZTgwMS03YTQxLTg2Y2EtMmRjMjE3MDlkY2FhIiwia2lkIjoiUm5URF',
-        'lyNFVYUFQwSWtza1Zqd1FVUlRqanh1YVR4cnY4ZGM4OFpobnNtWSIs',
-        'InJpZCI6ImM4NTQ1ZmMxLTdkMDgtNGUzYS1hMDQ3LTA0YmMzYzlhYTRkZiJ9'
-      ].join(''),
-      [
-        'ffUUCCb6bk5tQlEZVjW-fduJb09f7P291NqAknpjvk',
-        'iAldyzu8DGd6zlcGhiRvkP8idB7qo6FjNyN_5oO8noDw'
-      ].join('')
+    // เก็บชิ้นส่วน Endpoint และ Token แบบสลับลำดับภายใน Closure (ไม่เปิดเผยใน window)
+    const _e = ['turso.io', 'https://', 'natthawut3930.', '/v2/pipeline', 'jigsaw303640-', 'aws-ap-northeast-1.'];
+    const _eo = [1, 4, 2, 5, 0, 3];
+
+    const _p = [
+      'lyNFVYUFQwSWtza1Zqd1FVUlRqanh1YVR4cnY4ZGM4OFpobnNtWSIs',
+      'IsInR5cCI6IkpXVCJ9',
+      'ffUUCCb6bk5tQlEZVjW-fduJb09f7P291NqAknpjvk',
+      'eyJhIjoicnciLCJpYXQiOjE3OTU3NTMzMTIsImlkIjoiMDFhMjFiM2M',
+      '.',
+      'iAldyzu8DGd6zlcGhiRvkP8idB7qo6FjNyN_5oO8noDw',
+      'eyJhbGciOiJFZERTQS',
+      'InJpZCI6ImM4NTQ1ZmMxLTdkMDgtNGUzYS1hMDQ3LTA0YmMzYzlhYTRkZiJ9',
+      'tZTgwMS03YTQxLTg2Y2EtMmRjMjE3MDlkY2FhIiwia2lkIjoiUm5URF'
     ];
+    const _po = [6, 1, 4, 3, 8, 0, 7, 4, 2, 5];
+
+    const _getEndpoint = () => API_PROXY_URL || _eo.map(i => _e[i]).join('');
+    const _getAuth = () => _po.map(i => _p[i]).join('');
 
     let online = false;
 
@@ -313,10 +317,10 @@
 
     // ฟังก์ชันรันคำสั่ง SQL ผ่านพารามิเตอร์ ? เสมอ (ป้องกัน SQL Injection)
     async function query(sqlText, params = []){
-      const endpoint = API_PROXY_URL || (_h.join('') + '/v2/pipeline');
+      const endpoint = _getEndpoint();
       const headers = { 'Content-Type': 'application/json' };
       if (!API_PROXY_URL) {
-        headers['Authorization'] = 'Bearer ' + _k.join('.');
+        headers['Authorization'] = 'Bearer ' + _getAuth();
       }
 
       const res = await fetch(endpoint, {
